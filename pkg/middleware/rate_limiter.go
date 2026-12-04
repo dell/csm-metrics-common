@@ -27,13 +27,14 @@ type RateLimiter struct {
 	burst   int
 }
 
-// NewRateLimiter creates a RateLimiter allowing requestsPerMin per endpoint.
-func NewRateLimiter(requestsPerMin int) *RateLimiter {
+// NewRateLimiter creates a RateLimiter allowing requestsPerSec requests per second per endpoint.
+// A value <= 0 disables rate limiting.
+func NewRateLimiter(requestsPerSec int) *RateLimiter {
 	r := rate.Inf
 	b := 1
-	if requestsPerMin > 0 {
-		r = rate.Limit(float64(requestsPerMin) / 60.0)
-		b = requestsPerMin
+	if requestsPerSec > 0 {
+		r = rate.Limit(requestsPerSec)
+		b = requestsPerSec
 	}
 	return &RateLimiter{
 		limits:  make(map[string]*rate.Limiter),
