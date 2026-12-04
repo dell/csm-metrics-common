@@ -71,7 +71,7 @@ func TestIntegration_CircuitBreaker_RemainsClosedAfterSuccess(t *testing.T) {
 
 // I-CMC-02c: RateLimiter allows first burst immediately; blocks when burst exceeded.
 func TestIntegration_RateLimiter_AllowsInitialBurst(t *testing.T) {
-	// 120 req/min = 2 req/s, burst=120
+	// 120 req/s, burst=120
 	rl := middleware.NewRateLimiter(120)
 
 	// The first 120 tokens are immediately available (burst)

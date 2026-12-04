@@ -55,9 +55,31 @@ func TestRateLimiter_ZeroRateIsUnlimited(t *testing.T) {
 	}
 }
 
+// TestRateLimiter_RateIsPerSecond guards against the per-minute/per-second unit mismatch (issue #688):
+// after the burst is drained, 100 req/s must refill at ~100 req/s, not ~1.67 req/s.
+func TestRateLimiter_RateIsPerSecond(t *testing.T) {
+	rl := middleware.NewRateLimiter(100)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	for i := 0; i < 100; i++ {
+		assert.NoError(t, rl.Wait(ctx, "endpoint-a"))
+	}
+
+	start := time.Now()
+	for i := 0; i < 50; i++ {
+		if !assert.NoError(t, rl.Wait(ctx, "endpoint-a")) {
+			return
+		}
+	}
+	elapsed := time.Since(start)
+	assert.Less(t, elapsed, 2*time.Second, "50 requests after burst should take ~0.5s at 100 req/s")
+	assert.GreaterOrEqual(t, elapsed, 300*time.Millisecond, "requests after burst should still be throttled")
+}
+
 // TestRateLimiter_PerEndpointIsolation verifies different endpoints don't share limits
 func TestRateLimiter_PerEndpointIsolation(t *testing.T) {
-	rl := middleware.NewRateLimiter(100) // 100 req/min
+	rl := middleware.NewRateLimiter(100) // 100 req/s
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()

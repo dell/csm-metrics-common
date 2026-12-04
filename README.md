@@ -1,3 +1,11 @@
+:lock: **Important Notice**
+
+Starting with **Container Storage Module (CSM) 1.19**, the official GitHub repository is the [container-storage-modules](https://github.com/dell/container-storage-modules). The existing standalone GitHub repositories will be deprecated beginning with **CSM 1.21**.
+
+| Current repo location | Monorepo location |
+|----------------------|-------------------|
+| [csm-metrics-common](https://github.com/dell/csm-metrics-common) | `src/csm-metrics-common` |
+
 # CSM Metrics Common
 
 A shared Go library for Dell Container Storage Modules (CSM) that provides standardized Prometheus metrics instrumentation across CSM CSI drivers and modules.
@@ -222,11 +230,8 @@ cb := middleware.NewCircuitBreaker(
 ### Rate Limiter
 
 ```go
-// Create a rate limiter with custom limit
-rl := middleware.NewRateLimiter(
-    "endpoint",           // Endpoint identifier
-    100,                  // Requests per minute
-)
+// Create a rate limiter allowing 100 requests per second per endpoint
+rl := middleware.NewRateLimiter(100)
 ```
 
 ### Metrics Server
